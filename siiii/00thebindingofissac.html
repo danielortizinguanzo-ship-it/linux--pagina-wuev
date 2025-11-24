@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binding of Isaac - Items API</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #111827;
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .search-box {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        input {
+            padding: 10px;
+            width: 280px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            background: #6366f1;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: #1f2937;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #374151;
+        }
+
+        .small {
+            color: #9ca3af;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Binding of Isaac - Buscador de Items</h1>
+
+    <div class="search-box">
+        <input id="search" type="text" placeholder="Buscar ítem (ej: brimstone)">
+        <button onclick="buscar()">Buscar</button>
+    </div>
+
+    <div id="itemsGrid" class="grid"></div>
+
+    <script>
+        const API_ITEMS = "https://isaac-items-api.vercel.app/api/items";
+
+        async function buscar() {
+            const q = document.getElementById("search").value.toLowerCase();
+            const cont = document.getElementById("itemsGrid");
+
+            cont.innerHTML = "<p>Cargando...</p>";
+
+            const res = await fetch(API_ITEMS);
+            const data = await res.json();
+
+            // Filtrar items
+            const filtrados = data.filter(item =>
+                item.name.toLowerCase().includes(q)
+            );
+
+            cont.innerHTML = "";
+
+            if (filtrados.length === 0) {
+                cont.innerHTML = "<p>No se encontraron items.</p>";
+                return;
+            }
+
+            filtrados.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "card";
+
+                div.innerHTML = `
+                    <h3>${item.name}</h3>
+                    <p class="small">ID: ${item.id}</p>
+                    <p>${item.description || "Sin descripción"}</p>
+                `;
+
+                cont.appendChild(div);
+            });
+        }
+
+        // Cargar todo al inicio
+        buscar();
+    </script>
+
+</body>
+</html>
